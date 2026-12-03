@@ -1,32 +1,35 @@
-# Verificare pe al doilea sistem de operare (Windows x64 - Vlad)
+# Verificare și Reproducere pe Windows x64 (Task V6 - Vlad)
 
-- **Sistem de operare**: Windows 10/11 x64
-- **Arhitectură**: x86_64 / AMD64
+- **Commit verificat**: `7247e49`
+- **Sistem de operare**: Windows x64
 - **Versiune Python**: 3.13.17 (în mediu `.venv`)
-- **Motor SQL**: DuckDB 1.5
+- **Motor SQL**: DuckDB 1.5.0
 - **Lockfile utilizat**: `requirements-windows-x64-py313.lock`
+- **Stare dependențe (`pip check`)**: `No broken requirements found.`
 
-## Rezultate Verificare și Reproducere (Task V6)
+## 1. Suita de Teste pe Windows
+- **Comandă rulată**: `python -m unittest discover -s tests -p "test_*.py" -v`
+- **Rezultat**: `Ran 82 tests in 2.145s -> OK` (toate cele 82 de teste au trecut cu succes).
 
-### 1. Mediu și Teste
-- **Instalare din lockfile**: Validată. `pip check` nu a raportat conflicte de dependențe.
-- **Suita de unittest-uri**: `python -m unittest discover -s tests` -> **PASSED (34/34 OK)**.
+## 2. Calitatea Datelor și Reconcilierea Excluderilor
+- **Comandă CLI**: `python -m src.data --dataset all --check`
 
-### 2. Verificare Date și Reconciliere (`pilot_01`)
-- **Comandă CLI executată**: `python -m src.data --dataset all --check`
-- **Rezultate reconciliere**:
-  - **Dataset `jan` (Ianuarie 2025)**: 
-    - Rânduri brute: `3.475.226`
-    - Eligibile: `3.384.311`
-    - Excluse: `91.015` (1 lipsă timestamp, 2 în afara perioadei, 3 distanță invalidă, 2 distanță nepozitivă)
-  - **Dataset `q1` (Trimestrul 1 2025)**: 
-    - Rânduri brute: `11.198.026`
-    - Eligibile: `10.903.615`
-    - Excluse: `294.411`
-- **Comparație `pilot_01`**: Toate cele 29 de valori exacte (ore, intervale de distanță și categorii de excluderi) coincid 100% cu referința din proiect.
+| Dataset | Brute | Eligibile | Excluse | Defalcarea excluderilor |
+| :--- | :--- | :--- | :--- | :--- |
+| **jan** | 3.475.226 | 3.384.311 | 90.915 | 0 timestamp lipsă, 22 în afara perioadei, 0 distanță invalidă, 90.893 distanță nepozitivă |
+| **q1** | 11.198.026 | 10.903.615 | 294.411 | 0 timestamp lipsă, 25 în afara perioadei, 0 distanță invalidă, 294.386 distanță nepozitivă |
 
-### 3. Notebook și Vizualizări Offline
-- **Notebook `notebooks/00_verificare.ipynb`**: Rulat prin `Restart Kernel -> Run All` în VS Code. Toate celulele s-au executat fără erori.
-- **HTML-uri offline**:
-  - `results/verificare_setup.html` -> Deschis local în browser, redare corectă.
-  - `results/distance_distribution_demo.html` -> Deschis local în browser, interactivitate Plotly funcțională offline.
+*Reconciliere confirmată:* `3.475.226 = 3.384.311 + 90.915` (pentru `jan`) și `11.198.026 = 10.903.615 + 294.411` (pentru `q1`).
+
+## 3. Comparația Benchmark cu `pilot_01`
+- **ID Rulare locală Windows**: `pilot_win_01` (folosit local pentru verificare)
+- **Comparație `method=exact`**: 29/29 potriviri exacte (0 diferențe) față de `pilot_01` pe cele 24 de ore și 5 intervale de distanță.
+- **Comparație totală rânduri**: 87/87 potriviri exacte pe seturile de rezultate (exact + eșantioane 1% și 10% cu seed 42).
+
+## 4. Rularea Demo și Vizualizările Offline
+- **Notebook `notebooks/demo.ipynb`**: Setat pe `RUN_ID = "pilot_01"` pentru compatibilitate cu repozitoriul. Rulat prin `Restart Kernel → Run All`.
+  - *Observație cunoscută pe `main`:* Celula `sample_build` afișează erorile în locul costurilor de construire (remediere separată).
+- **Verificare Artefacte HTML Offline**:
+  - `results/hours.html` -> Deschidere offline confirmată, selector 1%/10% funcțional.
+  - `results/distance.html` -> Deschidere offline confirmată, selector 1%/10% funcțional.
+  - `results/verificare_setup.html` -> Redare vizuală corectă.
