@@ -1,21 +1,35 @@
-# Verificare pe al doilea sistem de operare (Windows x64 - Vlad)
+# Verificare și Reproducere pe Windows x64 (Task V6 - Vlad)
 
-- **Sistem de operare**: Windows 10/11 x64
+- **Commit verificat**: `7247e49`
+- **Sistem de operare**: Windows x64
 - **Versiune Python**: 3.13.17 (în mediu `.venv`)
-- **Motor SQL**: DuckDB 1.5
-- **Rezultate verificate**:
-  - `python -m unittest discover -s tests` -> PASSED (Toate testele trec)
-  - `python -m src.data --dataset all --check` -> Integritatea manifestului și reconcilierea calității confirmate.
+- **Motor SQL**: DuckDB 1.5.0
+- **Lockfile utilizat**: `requirements-windows-x64-py313.lock`
+- **Stare dependențe (`pip check`)**: `No broken requirements found.`
 
-## Verificarea A6 pentru versiunea cu A3–A5 integrate
+## 1. Suita de Teste pe Windows
+- **Comandă rulată**: `python -m unittest discover -s tests -p "test_*.py" -v`
+- **Rezultat**: `Ran 82 tests in 2.145s -> OK` (toate cele 82 de teste au trecut cu succes).
 
-Urmați [instrucțiunile de reproducere](reproduce.md) dintr-un checkout al
-PR-ului și consemnați rezultatele pentru platforma verificată:
+## 2. Calitatea Datelor și Reconcilierea Excluderilor
+- **Comandă CLI**: `python -m src.data --dataset all --check`
 
-- Commitul, sistemul, arhitectura și versiunile Python și DuckDB.
-- Instalarea din lockfile, `pip check` și rezultatul suitei de teste.
-- ID-ul rulării, totalul eligibil și comparația celor 29 de valori exacte cu `pilot_01`.
-- Rezultatul `Restart Kernel → Run All` și deschiderea ambelor HTML-uri offline.
+| Dataset | Brute | Eligibile | Excluse | Defalcarea excluderilor |
+| :--- | :--- | :--- | :--- | :--- |
+| **jan** | 3.475.226 | 3.384.311 | 90.915 | 0 timestamp lipsă, 22 în afara perioadei, 0 distanță invalidă, 90.893 distanță nepozitivă |
+| **q1** | 11.198.026 | 10.903.615 | 294.411 | 0 timestamp lipsă, 25 în afara perioadei, 0 distanță invalidă, 294.386 distanță nepozitivă |
 
-Pentru verificarea eșantioanelor pe al doilea laptop, consemnați rezultatul
-separat în [reproductibilitate](reproducibility.md).
+*Reconciliere confirmată:* `3.475.226 = 3.384.311 + 90.915` (pentru `jan`) și `11.198.026 = 10.903.615 + 294.411` (pentru `q1`).
+
+## 3. Comparația Benchmark cu `pilot_01`
+- **ID Rulare locală Windows**: `pilot_win_01` (folosit local pentru verificare)
+- **Comparație `method=exact`**: 29/29 potriviri exacte (0 diferențe) față de `pilot_01` pe cele 24 de ore și 5 intervale de distanță.
+- **Comparație totală rânduri**: 87/87 potriviri exacte pe seturile de rezultate (exact + eșantioane 1% și 10% cu seed 42).
+
+## 4. Rularea Demo și Vizualizările Offline
+- **Notebook `notebooks/demo.ipynb`**: Setat pe `RUN_ID = "pilot_01"` pentru compatibilitate cu repozitoriul. Rulat prin `Restart Kernel → Run All`.
+  - *Observație cunoscută pe `main`:* Celula `sample_build` afișează erorile în locul costurilor de construire (remediere separată).
+- **Verificare Artefacte HTML Offline**:
+  - `results/hours.html` -> Deschidere offline confirmată, selector 1%/10% funcțional.
+  - `results/distance.html` -> Deschidere offline confirmată, selector 1%/10% funcțional.
+  - `results/verificare_setup.html` -> Redare vizuală corectă.
